@@ -26,7 +26,7 @@ jobs:
         run: cargo install cargo-ndk --locked
 
       - name: Compilar para armeabi-v7a, API 22
-        run: cargo ndk -t armeabi-v7a -p 22 build --release
+        run: cargo ndk -t armeabi-v7a --platform 22 build --release
 
       - name: Publicar binário
         uses: actions/upload-artifact@v4

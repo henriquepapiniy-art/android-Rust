@@ -29,7 +29,7 @@ Esqueleto da interface em Rust para o Galaxy J1 Ace (SM-J110M), Android 5.1.1 (A
 4. Compile para a API 22:
 
    ```sh
-   cargo ndk -t armeabi-v7a -p 22 build --release
+   cargo ndk -t armeabi-v7a --platform 22 build --release
    ```
 
 ## Próximos passos
