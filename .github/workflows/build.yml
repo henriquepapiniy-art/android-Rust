@@ -1,0 +1,36 @@
+name: build-j1ace
+
+on:
+  push:
+    branches: [esqueleto-app, main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar Rust com target armv7
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: armv7-linux-androideabi
+
+      - name: Instalar NDK r26d
+        uses: nttld/setup-ndk@v1
+        with:
+          ndk-version: r26d
+          add-to-path: true
+
+      - name: Instalar cargo-ndk
+        run: cargo install cargo-ndk --locked
+
+      - name: Compilar para armeabi-v7a, API 22
+        run: cargo ndk -t armeabi-v7a -p 22 build --release
+
+      - name: Publicar binário
+        uses: actions/upload-artifact@v4
+        with:
+          name: j1ace-shell-armeabi-v7a-api22
+          path: target/armv7-linux-androideabi/release/j1ace-shell
+          if-no-files-found: error
