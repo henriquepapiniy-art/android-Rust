@@ -25,12 +25,30 @@ jobs:
       - name: Instalar cargo-ndk
         run: cargo install cargo-ndk --locked
 
-      - name: Compilar para armeabi-v7a, API 22
+      - name: Compilar a biblioteca para armeabi-v7a, API 22
         run: cargo ndk -t armeabi-v7a --platform 22 build --release
 
-      - name: Publicar binário
+      - name: Empacotar e assinar o APK
+        run: |
+          set -euo pipefail
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          PLAT=$(ls -d "$ANDROID_HOME"/platforms/android-* | sort -V | tail -1)
+          OUT=build-apk
+          rm -rf "$OUT" && mkdir -p "$OUT/lib/armeabi-v7a"
+          cp target/armv7-linux-androideabi/release/libj1ace_shell.so "$OUT/lib/armeabi-v7a/"
+          cp android/AndroidManifest.xml "$OUT/"
+          "$BT/aapt" package -f -M "$OUT/AndroidManifest.xml" -I "$PLAT/android.jar" -F "$OUT/unsigned.apk"
+          (cd "$OUT" && "$BT/aapt" add unsigned.apk lib/armeabi-v7a/libj1ace_shell.so)
+          "$BT/zipalign" -f -p 4 "$OUT/unsigned.apk" "$OUT/aligned.apk"
+          keytool -genkeypair -keystore "$OUT/debug.keystore" -storepass android -keypass android \
+            -alias debug -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Debug"
+          "$BT/apksigner" sign --ks "$OUT/debug.keystore" --ks-pass pass:android --key-pass pass:android \
+            --min-sdk-version 22 --out "$OUT/j1ace-shell.apk" "$OUT/aligned.apk"
+          "$BT/apksigner" verify --min-sdk-version 22 "$OUT/j1ace-shell.apk"
+
+      - name: Publicar APK
         uses: actions/upload-artifact@v4
         with:
-          name: j1ace-shell-armeabi-v7a-api22
-          path: target/armv7-linux-androideabi/release/j1ace-shell
+          name: j1ace-shell-apk-api22
+          path: build-apk/j1ace-shell.apk
           if-no-files-found: error

@@ -5,6 +5,10 @@ edition = "2021"
 description = "Esqueleto da interface leve em Rust para o Galaxy J1 Ace (SM-J110M), Android 5.1.1 (API 22)"
 license = "MIT"
 
+[lib]
+name = "j1ace_shell"
+crate-type = ["cdylib"]
+
 [dependencies]
 
 [profile.release]
