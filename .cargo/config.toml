@@ -1,0 +1,7 @@
+# Alvo do J1 Ace: ARM 32 bits, Android 5.1.1 (API 22).
+# Presume armeabi-v7a. Confirme a arquitetura antes de gerar o APK.
+# Requer o NDK: o linker vem do NDK com o nível de API no nome.
+
+[target.armv7-linux-androideabi]
+linker = "armv7a-linux-androideabi22-clang"
+rustflags = ["-C", "link-arg=-Wl,--hash-style=sysv"]

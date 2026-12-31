@@ -1,0 +1,14 @@
+[package]
+name = "j1ace-shell"
+version = "0.1.0"
+edition = "2021"
+description = "Esqueleto da interface leve em Rust para o Galaxy J1 Ace (SM-J110M), Android 5.1.1 (API 22)"
+license = "MIT"
+
+[dependencies]
+
+[profile.release]
+opt-level = "s"
+lto = true
+strip = true
+panic = "abort"
